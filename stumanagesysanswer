@@ -4,18 +4,34 @@
 #include <iomanip>
 using namespace std;
 
-class Student
-{
+const string FILE_NAME = "students.txt";
+
+class Student {
 public:
     int id;
     string name;
     int age;
     string course;
+    float marks;
+    char grade;
 
-    void input()
-    {
-        cout << "Enter Student ID: ";
+    void calculateGrade() {
+        if (marks >= 90)
+            grade = 'A';
+        else if (marks >= 75)
+            grade = 'B';
+        else if (marks >= 60)
+            grade = 'C';
+        else if (marks >= 40)
+            grade = 'D';
+        else
+            grade = 'F';
+    }
+
+    void input() {
+        cout << "\nEnter Student ID: ";
         cin >> id;
+
         cin.ignore();
 
         cout << "Enter Name: ";
@@ -23,314 +39,396 @@ public:
 
         cout << "Enter Age: ";
         cin >> age;
+
         cin.ignore();
 
         cout << "Enter Course: ";
         getline(cin, course);
+
+        cout << "Enter Marks (0-100): ";
+        cin >> marks;
+
+        calculateGrade();
     }
 
-    void display() const
-    {
-        cout << left << setw(10) << id
-             << setw(20) << name
-             << setw(10) << age
-             << setw(20) << course << endl;
+    void display() const {
+        cout << left
+             << setw(8) << id
+             << setw(25) << name
+             << setw(8) << age
+             << setw(20) << course
+             << setw(10) << marks
+             << setw(8) << grade
+             << endl;
     }
 };
 
-// Save student record
-void addStudent()
-{
+// Check if student ID already exists
+bool idExists(int searchId) {
+    ifstream file(FILE_NAME);
+    string temp;
+
+    while (getline(file, temp, '|')) {
+        int id = stoi(temp);
+
+        if (id == searchId) {
+            file.close();
+            return true;
+        }
+
+        getline(file, temp, '|');
+        getline(file, temp, '|');
+        getline(file, temp, '|');
+        getline(file, temp, '|');
+        getline(file, temp);
+    }
+
+    file.close();
+    return false;
+}
+
+// Add Student
+void addStudent() {
     Student s;
     s.input();
 
-    ofstream file("students.txt", ios::app);
+    if (idExists(s.id)) {
+        cout << "\nStudent ID already exists!\n";
+        return;
+    }
+
+    ofstream file(FILE_NAME, ios::app);
+
     file << s.id << "|"
          << s.name << "|"
          << s.age << "|"
-         << s.course << endl;
+         << s.course << "|"
+         << s.marks << "|"
+         << s.grade << endl;
 
     file.close();
 
-    cout << "\nStudent Record Added Successfully!\n";
+    cout << "\nStudent added successfully.\n";
 }
 
-// Display all records
-void displayStudents()
-{
-    ifstream file("students.txt");
+// Display All Students
+void displayStudents() {
+    ifstream file(FILE_NAME);
 
-    string line;
+    string temp;
+    Student s;
+    int count = 0;
 
-    cout << "\n-----------------------------------------------------------\n";
-    cout << left << setw(10) << "ID"
-         << setw(20) << "Name"
-         << setw(10) << "Age"
-         << setw(20) << "Course" << endl;
-    cout << "-----------------------------------------------------------\n";
+    cout << "\n================================================================================\n";
+    cout << left
+         << setw(8) << "ID"
+         << setw(25) << "Name"
+         << setw(8) << "Age"
+         << setw(20) << "Course"
+         << setw(10) << "Marks"
+         << setw(8) << "Grade"
+         << endl;
+    cout << "================================================================================\n";
 
-    while (getline(file, line))
-    {
-        string data[4];
-        int index = 0;
-        string temp = "";
+    while (getline(file, temp, '|')) {
+        s.id = stoi(temp);
 
-        for (char ch : line)
-        {
-            if (ch == '|')
-            {
-                data[index++] = temp;
-                temp = "";
-            }
-            else
-            {
-                temp += ch;
-            }
-        }
-        data[index] = temp;
+        getline(file, s.name, '|');
 
-        cout << left << setw(10) << data[0]
-             << setw(20) << data[1]
-             << setw(10) << data[2]
-             << setw(20) << data[3] << endl;
+        getline(file, temp, '|');
+        s.age = stoi(temp);
+
+        getline(file, s.course, '|');
+
+        getline(file, temp, '|');
+        s.marks = stof(temp);
+
+        getline(file, temp);
+        s.grade = temp[0];
+
+        s.display();
+        count++;
     }
 
+    cout << "================================================================================\n";
+    cout << "Total Students: " << count << endl;
+
     file.close();
 }
 
-// Search student
-void searchStudent()
-{
-    int searchID;
-    cout << "Enter Student ID to Search: ";
-    cin >> searchID;
+// Search by ID
+void searchByID() {
+    int searchId;
+    cout << "\nEnter Student ID: ";
+    cin >> searchId;
 
-    ifstream file("students.txt");
-    string line;
+    ifstream file(FILE_NAME);
+    Student s;
+    string temp;
     bool found = false;
 
-    while (getline(file, line))
-    {
-        string data[4];
-        int index = 0;
-        string temp = "";
+    while (getline(file, temp, '|')) {
+        s.id = stoi(temp);
 
-        for (char ch : line)
-        {
-            if (ch == '|')
-            {
-                data[index++] = temp;
-                temp = "";
-            }
-            else
-            {
-                temp += ch;
-            }
-        }
-        data[index] = temp;
+        getline(file, s.name, '|');
 
-        if (stoi(data[0]) == searchID)
-        {
-            cout << "\nStudent Found:\n";
-            cout << "ID     : " << data[0] << endl;
-            cout << "Name   : " << data[1] << endl;
-            cout << "Age    : " << data[2] << endl;
-            cout << "Course : " << data[3] << endl;
+        getline(file, temp, '|');
+        s.age = stoi(temp);
+
+        getline(file, s.course, '|');
+
+        getline(file, temp, '|');
+        s.marks = stof(temp);
+
+        getline(file, temp);
+        s.grade = temp[0];
+
+        if (s.id == searchId) {
+            cout << "\nStudent Found:\n\n";
+            cout << left
+                 << setw(8) << "ID"
+                 << setw(25) << "Name"
+                 << setw(8) << "Age"
+                 << setw(20) << "Course"
+                 << setw(10) << "Marks"
+                 << setw(8) << "Grade"
+                 << endl;
+
+            s.display();
             found = true;
             break;
         }
     }
-
-    file.close();
 
     if (!found)
-        cout << "Student Not Found!\n";
+        cout << "\nStudent not found.\n";
+
+    file.close();
 }
 
-// Update student
-void updateStudent()
-{
-    int updateID;
-    cout << "Enter Student ID to Update: ";
-    cin >> updateID;
+// Search by Name
+void searchByName() {
+    string searchName;
 
-    ifstream file("students.txt");
-    vector<string> records;
-    string line;
+    cin.ignore();
+    cout << "\nEnter Student Name: ";
+    getline(cin, searchName);
+
+    ifstream file(FILE_NAME);
+    Student s;
+    string temp;
     bool found = false;
 
-    while (getline(file, line))
-    {
-        string data[4];
-        int index = 0;
-        string temp = "";
+    while (getline(file, temp, '|')) {
+        s.id = stoi(temp);
 
-        for (char ch : line)
-        {
-            if (ch == '|')
-            {
-                data[index++] = temp;
-                temp = "";
+        getline(file, s.name, '|');
+
+        getline(file, temp, '|');
+        s.age = stoi(temp);
+
+        getline(file, s.course, '|');
+
+        getline(file, temp, '|');
+        s.marks = stof(temp);
+
+        getline(file, temp);
+        s.grade = temp[0];
+
+        if (s.name == searchName) {
+            if (!found) {
+                cout << "\nMatching Records:\n\n";
+                cout << left
+                     << setw(8) << "ID"
+                     << setw(25) << "Name"
+                     << setw(8) << "Age"
+                     << setw(20) << "Course"
+                     << setw(10) << "Marks"
+                     << setw(8) << "Grade"
+                     << endl;
             }
-            else
-            {
-                temp += ch;
-            }
-        }
-        data[index] = temp;
 
-        if (stoi(data[0]) == updateID)
-        {
-            Student s;
-            s.id = updateID;
-
-            cin.ignore();
-            cout << "Enter New Name: ";
-            getline(cin, s.name);
-
-            cout << "Enter New Age: ";
-            cin >> s.age;
-            cin.ignore();
-
-            cout << "Enter New Course: ";
-            getline(cin, s.course);
-
-            records.push_back(
-                to_string(s.id) + "|" +
-                s.name + "|" +
-                to_string(s.age) + "|" +
-                s.course);
-
+            s.display();
             found = true;
         }
-        else
-        {
-            records.push_back(line);
+    }
+
+    if (!found)
+        cout << "\nNo student found with that name.\n";
+
+    file.close();
+}
+
+// Update Student
+void updateStudent() {
+    int updateId;
+    cout << "\nEnter Student ID to update: ";
+    cin >> updateId;
+
+    ifstream file(FILE_NAME);
+    vector<Student> students;
+    Student s;
+    string temp;
+    bool found = false;
+
+    while (getline(file, temp, '|')) {
+        s.id = stoi(temp);
+
+        getline(file, s.name, '|');
+
+        getline(file, temp, '|');
+        s.age = stoi(temp);
+
+        getline(file, s.course, '|');
+
+        getline(file, temp, '|');
+        s.marks = stof(temp);
+
+        getline(file, temp);
+        s.grade = temp[0];
+
+        if (s.id == updateId) {
+            cout << "\nEnter New Details:\n";
+            s.input();
+            found = true;
         }
+
+        students.push_back(s);
     }
 
     file.close();
 
-    ofstream outFile("students.txt");
-    for (string record : records)
-    {
-        outFile << record << endl;
+    ofstream outFile(FILE_NAME);
+
+    for (const auto &st : students) {
+        outFile << st.id << "|"
+                << st.name << "|"
+                << st.age << "|"
+                << st.course << "|"
+                << st.marks << "|"
+                << st.grade << endl;
     }
 
     outFile.close();
 
     if (found)
-        cout << "Student Record Updated Successfully!\n";
+        cout << "\nRecord updated successfully.\n";
     else
-        cout << "Student Not Found!\n";
+        cout << "\nStudent not found.\n";
 }
 
-// Delete student
-void deleteStudent()
-{
-    int deleteID;
-    cout << "Enter Student ID to Delete: ";
-    cin >> deleteID;
+// Delete Student
+void deleteStudent() {
+    int deleteId;
+    cout << "\nEnter Student ID to delete: ";
+    cin >> deleteId;
 
-    ifstream file("students.txt");
-    vector<string> records;
-    string line;
+    ifstream file(FILE_NAME);
+    vector<Student> students;
+    Student s;
+    string temp;
     bool found = false;
 
-    while (getline(file, line))
-    {
-        string data[4];
-        int index = 0;
-        string temp = "";
+    while (getline(file, temp, '|')) {
+        s.id = stoi(temp);
 
-        for (char ch : line)
-        {
-            if (ch == '|')
-            {
-                data[index++] = temp;
-                temp = "";
-            }
-            else
-            {
-                temp += ch;
-            }
-        }
-        data[index] = temp;
+        getline(file, s.name, '|');
 
-        if (stoi(data[0]) == deleteID)
-        {
+        getline(file, temp, '|');
+        s.age = stoi(temp);
+
+        getline(file, s.course, '|');
+
+        getline(file, temp, '|');
+        s.marks = stof(temp);
+
+        getline(file, temp);
+        s.grade = temp[0];
+
+        if (s.id == deleteId) {
             found = true;
+            continue;
         }
-        else
-        {
-            records.push_back(line);
-        }
+
+        students.push_back(s);
     }
 
     file.close();
 
-    ofstream outFile("students.txt");
+    ofstream outFile(FILE_NAME);
 
-    for (string record : records)
-    {
-        outFile << record << endl;
+    for (const auto &st : students) {
+        outFile << st.id << "|"
+                << st.name << "|"
+                << st.age << "|"
+                << st.course << "|"
+                << st.marks << "|"
+                << st.grade << endl;
     }
 
     outFile.close();
 
     if (found)
-        cout << "Student Record Deleted Successfully!\n";
+        cout << "\nStudent record deleted successfully.\n";
     else
-        cout << "Student Not Found!\n";
+        cout << "\nStudent not found.\n";
 }
 
-int main()
-{
+// Main Function
+int main() {
     int choice;
 
-    do
-    {
-        cout << "\n========== STUDENT MANAGEMENT SYSTEM ==========\n";
+    cout << "=========================================\n";
+    cout << "      STUDENT MANAGEMENT SYSTEM\n";
+    cout << "=========================================\n";
+
+    do {
+        cout << "\n------------- MENU -------------\n";
         cout << "1. Add Student\n";
-        cout << "2. Display Students\n";
-        cout << "3. Search Student\n";
-        cout << "4. Update Student\n";
-        cout << "5. Delete Student\n";
-        cout << "6. Exit\n";
-        cout << "Enter Your Choice: ";
+        cout << "2. Display All Students\n";
+        cout << "3. Search Student by ID\n";
+        cout << "4. Search Student by Name\n";
+        cout << "5. Update Student\n";
+        cout << "6. Delete Student\n";
+        cout << "7. Exit\n";
+        cout << "--------------------------------\n";
+        cout << "Enter your choice: ";
         cin >> choice;
 
-        switch (choice)
-        {
-        case 1:
-            addStudent();
-            break;
+        switch (choice) {
+            case 1:
+                addStudent();
+                break;
 
-        case 2:
-            displayStudents();
-            break;
+            case 2:
+                displayStudents();
+                break;
 
-        case 3:
-            searchStudent();
-            break;
+            case 3:
+                searchByID();
+                break;
 
-        case 4:
-            updateStudent();
-            break;
+            case 4:
+                searchByName();
+                break;
 
-        case 5:
-            deleteStudent();
-            break;
+            case 5:
+                updateStudent();
+                break;
 
-        case 6:
-            cout << "Exiting Program...\n";
-            break;
+            case 6:
+                deleteStudent();
+                break;
 
-        default:
-            cout << "Invalid Choice! Try Again.\n";
+            case 7:
+                cout << "\nThank you for using the Student Management System.\n";
+                break;
+
+            default:
+                cout << "\nInvalid choice. Please try again.\n";
         }
 
-    } while (choice != 6);
+    } while (choice != 7);
 
     return 0;
 }
